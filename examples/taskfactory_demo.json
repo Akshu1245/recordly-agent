@@ -1,0 +1,28 @@
+{
+  "title": "TaskFactory Walkthrough",
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "scenes": [
+    {
+      "type": "title_card",
+      "title": "TaskFactory (Track 1)",
+      "subtitle": "5/5 Harbor Verified · 5/5 Fair · Ed25519 Sealed",
+      "narration": "TaskFactory generates five validated Click feature tasks with Harbor zero point two five.",
+      "duration_sec": 3.5
+    },
+    {
+      "type": "terminal",
+      "title": "Harbor & Submission Verification",
+      "lines": [
+        "$ python -m tf.harbor_run check .run/out/tasks/*",
+        "5/5 tasks passed: nop = 0.0, oracle = 1.0",
+        "$ python -m tf.submission_check --tasks .run/out/tasks --stage run",
+        "101/101 run stage checks pass",
+        "$ tfseal verify .run/out .run/out/SEAL.json --pub 377ce9ee...",
+        "OK: seal verified"
+      ],
+      "duration_sec": 4.5
+    }
+  ]
+}
