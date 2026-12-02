@@ -1,0 +1,77 @@
+{
+  "title": "TaskFactory Track 1 Walkthrough",
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "scenes": [
+    {
+      "type": "title_card",
+      "title": "TaskFactory",
+      "subtitle": "Automated Feature-Development Benchmarks for pallets/click · Innodata AI Hackathon Track 1",
+      "duration_sec": 5.0,
+      "narration": "AI labs need fresh coding tasks whose answers are proven, not guessed. TaskFactory generates feature development tasks from pallets click and proves every one with official Harbor 0.25."
+    },
+    {
+      "type": "terminal",
+      "title": "Cross-Vendor Multi-Agent Pipeline & Real Denominators",
+      "lines": [
+        "$ python -m tf.featuregen run --repo pallets/click --count 5",
+        "[Proposer]  claude-opus-5-5 -> proposes feature spec + contract",
+        "[Reviewer]  gemini-4-hydrogen-high -> rejects ambiguous / existing upstream",
+        "[Author]    claude-opus-5-5 -> minimal clean reference patch",
+        "[Tests]     gemini-4-hydrogen-high -> blind tests from spec only (never sees patch)",
+        "[Judge]     codex / agy -> 5/5 tasks rated fair",
+        "Candidates log: every rejection recorded in .run/out/candidates.csv"
+      ],
+      "duration_sec": 6.0,
+      "narration": "One model proposes, a different vendor reviews the spec, an implementer writes minimal code, and a different vendor writes hidden tests from the spec alone. Every rejection is logged as real denominator evidence."
+    },
+    {
+      "type": "browser",
+      "url": "http://127.0.0.1:18765/",
+      "actions": [
+        {"action": "wait", "ms": 1200},
+        {"action": "scroll", "y": 320},
+        {"action": "wait", "ms": 1200}
+      ],
+      "duration_sec": 6.0,
+      "narration": "Here is the live TaskFactory dashboard reading the sealed run directory, showing all five generated tasks, Harbor scores, mutant kill rates, and candidate status."
+    },
+    {
+      "type": "browser",
+      "url": "file:///D:/taskfactory/.run/out/gallery.html",
+      "actions": [
+        {"action": "wait", "ms": 900},
+        {"action": "click", "text": "click-byte-size-param-type", "after_ms": 1400},
+        {"action": "scroll", "y": 420},
+        {"action": "wait", "ms": 1200}
+      ],
+      "duration_sec": 7.0,
+      "narration": "In the generated gallery, each task card opens to show the exact instruction seen by the solver agent alongside the hidden feature tests graded inside a separate container."
+    },
+    {
+      "type": "terminal",
+      "title": "Official Harbor 0.25 & Verification Proofs",
+      "lines": [
+        "Harbor 0.25.0:  5/5 tasks PASS (nop = 0.0, oracle = 1.0)",
+        "Regression:     2330/2357 upstream click tests retained (98.9%)",
+        "G6 Mutants:     40/42 killed across 5 tasks",
+        "G7 Adversary:   20/20 buggy patches rejected",
+        "G8 Fairness:    5/5 fair (independent agy judge)",
+        "$ python -m tf.submission_check --out-dir .run/out --stage run",
+        "-> 101/101 checks PASS",
+        "$ tfseal verify .run/out --pub 377ce9ee7d564f37614b4684d2963b8ec45be3652c9f7616abb2e80179cf5081",
+        "-> OK: seal verified (1027 files) | OK: receipt chain verified"
+      ],
+      "duration_sec": 8.0,
+      "narration": "Every task passes official Harbor 0.25 with nop zero and oracle one, catches 40 of 42 mutants, passes all 101 submission checks, and is cryptographically sealed with tfseal."
+    },
+    {
+      "type": "title_card",
+      "title": "Ready for Submission",
+      "subtitle": "github.com/Akshu1245/taskfactory · 5/5 Harbor Verified · 101/101 Checks PASS",
+      "duration_sec": 4.0,
+      "narration": "TaskFactory is verified, sealed, and ready for submission."
+    }
+  ]
+}

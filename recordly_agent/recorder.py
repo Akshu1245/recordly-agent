@@ -13,6 +13,19 @@ from .storyboard import Storyboard, render_terminal_html, render_title_card_html
 from .tts import synthesize_wav, wav_duration_sec
 
 
+def find_ffmpeg() -> str | None:
+    """Locate ffmpeg from FFMPEG_BIN, PATH, or local Recordly ffmpeg-static."""
+    candidates = [
+        os.environ.get("FFMPEG_BIN"),
+        shutil.which("ffmpeg"),
+        r"D:\Recordly\node_modules\ffmpeg-static\ffmpeg.exe",
+    ]
+    for c in candidates:
+        if c and Path(c).is_file():
+            return str(c)
+    return None
+
+
 def check_prereqs() -> dict[str, bool]:
     pw_ok = False
     try:
@@ -22,7 +35,7 @@ def check_prereqs() -> dict[str, bool]:
         pass
     return {
         "playwright": pw_ok,
-        "ffmpeg": shutil.which("ffmpeg") is not None,
+        "ffmpeg": find_ffmpeg() is not None,
     }
 
 
@@ -81,20 +94,23 @@ def build_storyboard(sb: Storyboard, out_mp4: Path) -> Path:
                     page.set_content(render_terminal_html(scene))
                     page.wait_for_timeout(int(dur * 1000))
                 elif scene.type == "browser":
+                    t0 = time.monotonic()
                     page.goto(scene.url, wait_until="networkidle")
                     _run_browser_actions(page, scene.actions)
-                    page.wait_for_timeout(max(500, int(dur * 1000)))
+                    elapsed_ms = (time.monotonic() - t0) * 1000.0
+                    page.wait_for_timeout(max(500, int(dur * 1000 - elapsed_ms)))
                 vid = page.video.path()
                 ctx.close()
                 clips.append((Path(vid), wav_path, dur))
             browser.close()
 
         out_mp4.parent.mkdir(parents=True, exist_ok=True)
-        if shutil.which("ffmpeg"):
+        ffmpeg_bin = find_ffmpeg()
+        if ffmpeg_bin:
             norm_files: list[Path] = []
             for idx, (vid, wav, _dur) in enumerate(clips):
                 seg = work / f"seg_{idx}.mp4"
-                cmd = ["ffmpeg", "-y", "-i", str(vid)]
+                cmd = [ffmpeg_bin, "-y", "-i", str(vid)]
                 if wav:
                     cmd += ["-i", str(wav), "-c:a", "aac", "-shortest"]
                 else:
@@ -104,7 +120,7 @@ def build_storyboard(sb: Storyboard, out_mp4: Path) -> Path:
                 norm_files.append(seg)
             concat_txt = work / "concat.txt"
             concat_txt.write_text("".join(f"file '{f.as_posix()}'\n" for f in norm_files), encoding="utf-8")
-            subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_txt),
+            subprocess.run([ffmpeg_bin, "-y", "-f", "concat", "-safe", "0", "-i", str(concat_txt),
                             "-c", "copy", "-movflags", "+faststart", str(out_mp4)], check=True, capture_output=True)
             return out_mp4
         # Fallback when ffmpeg is absent: copy first/single scene webm
@@ -117,12 +133,13 @@ def build_storyboard(sb: Storyboard, out_mp4: Path) -> Path:
 
 def manual_capture(out_mp4: Path, duration_sec: int = 30, fps: int = 30) -> int:
     """Manual desktop capture on Windows (`gdigrab`) or Linux (`x11grab`)."""
-    if not shutil.which("ffmpeg"):
+    ffmpeg_bin = find_ffmpeg()
+    if not ffmpeg_bin:
         raise SystemExit("ffmpeg not found. Install on Windows: winget install Gyan.FFmpeg")
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     inp = ["-f", "gdigrab", "-framerate", str(fps), "-i", "desktop"] if os.name == "nt" \
         else ["-f", "x11grab", "-framerate", str(fps), "-i", os.environ.get("DISPLAY", ":0.0")]
-    cmd = ["ffmpeg", "-y", *inp, "-t", str(duration_sec), "-c:v", "libx264",
+    cmd = [ffmpeg_bin, "-y", *inp, "-t", str(duration_sec), "-c:v", "libx264",
            "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(out_mp4)]
     print(f"[recordly-agent] Recording {duration_sec}s to {out_mp4} (press Ctrl+C or q to stop early)...", flush=True)
     return subprocess.run(cmd).returncode
