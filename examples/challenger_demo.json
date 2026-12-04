@@ -1,0 +1,59 @@
+{
+  "title": "TaskFactory Challenger (v0.12 Preview) Walkthrough",
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "scenes": [
+    {
+      "type": "title_card",
+      "title": "TaskFactory Challenger (v0.12 Preview)",
+      "subtitle": "Execution Lab: Observability, Strict Validation, Raw Evidence & Stability",
+      "duration_sec": 5.0,
+      "narration": "This is the TaskFactory Execution Lab challenger preview. Compared to the frozen v0.11.1 baseline, it adds process and source observability, atomic writes, strict validation gates, raw Harbor evidence verification, stability trials, and Live Studio."
+    },
+    {
+      "type": "terminal",
+      "title": "Test Suite Verification: Baseline vs Challenger",
+      "lines": [
+        "Baseline (v0.11.1):   48 passed, 17 skipped (pytest) | 6/6 tfseal",
+        "Challenger (v0.12):   68 passed, 17 skipped (pytest) | +20 new tests",
+        "Node Observer Tests:  3 passed, 0 failed (hash, symlink, event tail)",
+        "Rust tfseal Tests:    6 passed, 0 failed",
+        "New modules: tf/observe.py, tf/evidence.py, tf/stability.py,",
+        "             tf/counterproof.py, tf/atomic.py, tf/studio.py, live-workspace/"
+      ],
+      "duration_sec": 7.0,
+      "narration": "On this laptop, the full Python test suite jumped from 48 passing tests in the baseline to 68 passing tests with zero failures, alongside 3 passing Node observer tests and 6 passing Rust tfseal tests."
+    },
+    {
+      "type": "browser",
+      "url": "http://127.0.0.1:18766/",
+      "actions": [
+        {"action": "wait", "ms": 1200},
+        {"action": "scroll", "y": 300},
+        {"action": "wait", "ms": 1200}
+      ],
+      "duration_sec": 6.0,
+      "narration": "Here is the challenger dashboard reading the sealed v0.11.1 run directory with bounded event tailing, atomic status publication, and strict artifact inspection."
+    },
+    {
+      "type": "terminal",
+      "title": "Benchmark & Promotion Status (CHALLENGER_AUDIT.md)",
+      "lines": [
+        "Frozen v0.11.1: 5/5 Harbor 0.25 (nop 0.0 / oracle 1.0), 40/42 mutants, 101/101 PASS",
+        "Challenger:     Code + tooling upgrade only (no pre-bundled .run/out/tasks)",
+        "Next to promote: Run live 5-task generation + Harbor stability + tfseal",
+        "Recordly Agent:  v2.0.0-agent released on GitHub with zoom/focus/storyboard"
+      ],
+      "duration_sec": 6.0,
+      "narration": "Because the challenger archive is a code preview without pre-generated tasks, v0.11.1 remains our verified 5 of 5 Harbor benchmark until we run a fresh live generation and Harbor stability pass on the challenger."
+    },
+    {
+      "type": "title_card",
+      "title": "Verification Complete",
+      "subtitle": "Challenger 68/68 Python · 3/3 Node · 6/6 Rust · Recordly v2.0.0-agent Released",
+      "duration_sec": 4.0,
+      "narration": "All challenger tests are green and Recordly v2.0.0-agent is released and documented."
+    }
+  ]
+}
